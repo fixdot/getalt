@@ -272,11 +272,15 @@ func readImageInfo(from imageURL: URL) throws -> ImageInfo {
         }.joined()
     }.joined()
 
+    // Swap dimensions for orientations that rotate the image by 90 degrees.
+    let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
+    let swapsDimensions = (5...8).contains(orientation)
+
     return ImageInfo(
         encodedFilename: encodedFilename,
         readableFilename: readableFilename,
-        width: width,
-        height: height
+        width: swapsDimensions ? height : width,
+        height: swapsDimensions ? width : height
     )
 }
 
